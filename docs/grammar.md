@@ -194,7 +194,7 @@ while stack not empty:
     if X is terminal:
         if X = current_token then advance else SYNTAX ERROR
     elif X is action:
-        execute(X)            // эмитит элементы ОПС
+        execute(X)            // порождает элементы ОПС
     else:                     // нетерминал
         rule := parseTable[X][current_token]
         if rule is nil then SYNTAX ERROR
