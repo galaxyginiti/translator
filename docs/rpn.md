@@ -25,6 +25,7 @@
 | `DECL`   | `… name size`      | `…`          | объявить массив `name` размера `size`   |
 | `READ`   | `… target`         | `…`          | прочитать число из ввода в `target`     |
 | `WRITE`  | `… value`          | `…`          | вывести значение                        |
+| `WRITE_STR` | `…`            | `…`          | вывести строковый литерал (текст в поле `Name`) |
 | `JMP`    | `… addr`           | `…`          | безусловный переход на адрес            |
 | `JZ`     | `… cond addr`      | `…`          | если `cond=0`, перейти на `addr`        |
 | `HALT`   | `…`                | `…`          | завершение программы                    |
@@ -107,8 +108,7 @@ type RPNItem struct {
 | `op_rval`             | в `FactIdTail` (после идентификатора в выражении) | порождает `RVAL`                      |
 | `op_assign`           | в конце правил с `:=`                    | порождает `:=`                                 |
 | `op_read`             | в `READ ( ... )`                         | порождает `READ`                               |
-| `op_write`            | в `WRITE ( Expr )`                       | порождает `WRITE`                              |
-| `op_decl`             | в `ARRAY IDENT [ Expr ]`                 | порождает `DECL`                               |
+| `op_write`            | в `WRITE ( Expr )`                       | порождает `WRITE`                              || `op_write_str`        | в `WRITE ( STRING )`                     | порождает `WRITE_STR` (текст литерала из токена STRING кладётся в поле `Name`) || `op_decl`             | в `ARRAY IDENT [ Expr ]`                 | порождает `DECL`                               |
 | `if_after_cond`       | после `Cond` в `IF`                      | порождает `L(?) JZ`; запоминает индекс метки   |
 | `if_after_then`       | перед `ELSE` (в `IfTail`)                | порождает `L(?) JMP`; подставляет адрес в первую метку; помещает вторую |
 | `if_no_else`          | при `IF ... THEN ... END` без `ELSE`     | подставляет в метку `JZ` текущую позицию       |

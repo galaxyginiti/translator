@@ -15,13 +15,18 @@
                    | IDENT [ Expr ] := Expr
                    | ARRAY IDENT [ Expr ]
                    | READ ( Lvalue )
-                   | WRITE ( Expr )
+                   | WRITE ( WriteArg )
                    | IF Cond THEN StmtList END
                    | IF Cond THEN StmtList ELSE StmtList END
                    | WHILE Cond DO StmtList END
 
 (4)  Lvalue        → IDENT
                    | IDENT [ Expr ]
+
+(4a) WriteArg      → Expr
+                   | STRING            (строковый литерал '...')
+
+(4b) WriteList     → WriteArg ( , WriteArg )*    (список аргументов write)
 
 (5)  Cond          → Expr RelOp Expr
 
@@ -97,7 +102,7 @@
 
 ( 6) Stmt        → IDENT  {push_var}  AssignTail
 ( 7) Stmt        → READ ( IDENT  {push_var} LvalIdxTail {op_read} )
-( 8) Stmt        → WRITE ( Expr {op_write} )
+( 8) Stmt        → WRITE ( WriteArg WriteTail )
 ( 9) Stmt        → IF  Cond {if_after_cond}
                        THEN StmtList IfTail
 (10) Stmt        → WHILE {while_begin}
@@ -114,6 +119,11 @@
 
 (16) IfTail      → {if_after_then} ELSE StmtList END {if_end}
 (17) IfTail      → END {if_no_else}
+
+(17a) WriteArg   → STRING {op_write_str}      (вывод строкового литерала)
+(17b) WriteArg   → Expr   {op_write}          (вывод числа)
+(17c) WriteTail  → , WriteArg WriteTail        (ещё один аргумент через запятую)
+(17d) WriteTail  → ε                           (конец списка, перед `)`)
 
 (18) Cond        → Expr RelOp Expr {op_rel}
 
@@ -159,6 +169,8 @@
 | `Cond`        | то же, что `Expr`                                  |
 | `RelOp`       | `<`, `>`, `<=`, `>=`, `=`, `<>`                    |
 | `IfTail`      | `ELSE`, `END`                                      |
+| `WriteArg`    | `STRING` ∪ FIRST(`Expr`)                          |
+| `WriteTail`   | `,` ∪ {ε} (FOLLOW: `)`)                            |
 
 | Нетерминал | FOLLOW                                                            |
 |------------|-------------------------------------------------------------------|
@@ -209,7 +221,9 @@ while stack not empty:
 
 Для каждого нетерминала множества FIRST его правых частей попарно не
 пересекаются, а если есть ε-правило — FIRST остальных частей не
-пересекается с FOLLOW нетерминала. Это проверено вручную при построении
+пересекается с FOLLOW нетерминала. Для `WriteArg` это выполнено:
+`STRING ∉ FIRST(Expr)`, поэтому выбор между двумя альтернативами
+однозначен. Это проверено вручную при построении
 таблицы и подтверждается отсутствием конфликтов при заполнении
 `parseTable` (если бы конфликт был, в `init()` второй `add(...)` для той
 же пары `(NT, токен)` затёр бы первый, и тесты на однозначность разбора

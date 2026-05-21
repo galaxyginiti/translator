@@ -11,3 +11,9 @@ while i <= n do
 end;
 
 write(f);
+f:=5;
+c:=2;
+g:=2.5;
+
+a:=5*(f+c)+g;
+write('a= ', a);

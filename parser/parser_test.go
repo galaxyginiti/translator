@@ -90,7 +90,7 @@ func TestReadWrite(t *testing.T) {
 	got := opsString(rpn)
 	// READ-цепочка: x READ
 	// WRITE-цепочка: x RVAL 1 + WRITE
-	want := "x READ x RVAL 1 + WRITE HALT"
+	want := "x READ x RVAL 1 + WRITE WRITELN HALT"
 	if got != want {
 		t.Errorf("ОПС: ожидалось %q, получено %q", want, got)
 	}
@@ -110,8 +110,8 @@ func TestIfThen(t *testing.T) {
 	if !strings.Contains(got, "JZ") {
 		t.Errorf("JZ не найден: %q", got)
 	}
-	if !strings.HasSuffix(got, "WRITE HALT") {
-		t.Errorf("ожидалось завершение WRITE HALT: %q", got)
+	if !strings.HasSuffix(got, "WRITE WRITELN HALT") {
+		t.Errorf("ожидалось завершение WRITE WRITELN HALT: %q", got)
 	}
 }
 

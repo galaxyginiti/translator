@@ -46,6 +46,8 @@ const (
 
 	OP_READ  // READ : addr READ           — прочитать число из stdin в addr
 	OP_WRITE // WRITE: value WRITE         — вывести значение
+	OP_WRITE_STR // WRITE_STR — вывести строковый литерал (текст в поле Name)
+	OP_WRITELN   // WRITELN   — вывести перевод строки (в конце write(…))
 
 	OP_JMP // безусловный переход; берёт метку с вершины стека
 	OP_JZ  // условный: cond addr JZ — если cond==0, перейти на addr
@@ -60,7 +62,7 @@ var opNames = map[OpCode]string{
 	OP_ADD: "+", OP_SUB: "-", OP_MUL: "*", OP_DIV: "/", OP_NEG: "@-",
 	OP_LT: "<", OP_GT: ">", OP_LE: "<=", OP_GE: ">=", OP_EQ: "=", OP_NE: "<>",
 	OP_ASSIGN: ":=", OP_INDEX: "[]", OP_DECL: "DECL",
-	OP_READ: "READ", OP_WRITE: "WRITE",
+	OP_READ: "READ", OP_WRITE: "WRITE", OP_WRITE_STR: "WRITE_STR", OP_WRITELN: "WRITELN",
 	OP_JMP: "JMP", OP_JZ: "JZ",
 	OP_RVAL: "RVAL", OP_HALT: "HALT",
 }

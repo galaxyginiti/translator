@@ -43,6 +43,7 @@ const (
 	sGT                    // встретили '>', ждём '='
 	sSlash                 // встретили '/', может быть комментарий
 	sComment               // внутри комментария //...
+	sString                // внутри строкового литерала '...'
 	sEnd                   // финальное (ошибочное состояние)
 )
 
@@ -69,6 +70,7 @@ const (
 	cComma                   // ,
 	cSpace                   // пробел, \t
 	cNewline                 // \n, \r
+	cQuote                   // '   (строковые литералы)
 	cEOF                     // конец входа
 	cOther                   // всё прочее → ошибка
 	cClassCount
@@ -137,6 +139,7 @@ func init() {
 	t[cComma]   = emitC(TOK_COMMA)
 	t[cSpace]   = skip(sStart)
 	t[cNewline] = skip(sStart)
+	t[cQuote]   = skip(sString) // '...' — начало строки; саму кавычку не кладём в буфер
 	t[cEOF]     = emitC(TOK_EOF)
 
 	// ---- sIdent: буква/цифра — продолжаем; иначе — IDENT (или keyword) ----
@@ -238,6 +241,15 @@ func init() {
 	}
 	t[cNewline] = skip(sStart)
 	t[cEOF]     = emitC(TOK_EOF)
+
+	// ---- sString: внутри '...' — накапливаем любые символы до ' ----
+	t = &transitionTable[sString]
+	for c := charClass(0); c < cClassCount; c++ {
+		t[c] = goAccum(sString)
+	}
+	t[cQuote]   = emitC(TOK_STRING) // завершающая кавычка
+	t[cNewline] = errCell()         // перевод строки внутри строки запрещён
+	t[cEOF]     = errCell()         // незакрытая строка
 }
 
 // classify — классификатор символа (превращает символ в столбец таблицы).
@@ -285,6 +297,8 @@ func classify(r rune) charClass {
 		return cSemi
 	case ',':
 		return cComma
+	case '\'':
+		return cQuote
 	}
 	return cOther
 }
@@ -425,6 +439,12 @@ func makeToken(t TokenType, buf []rune, line, col int) (Token, error) {
 				Msg: "ошибка разбора вещественного числа: " + err.Error()}
 		}
 		tok.Value = v
+	}
+	if t == TOK_STRING {
+		// из буфера убираем закрывающую кавычку (открывающая была вырезана actSkip)
+		if len(lex) > 0 && lex[len(lex)-1] == '\'' {
+			tok.Lexeme = lex[:len(lex)-1]
+		}
 	}
 	return tok, nil
 }

@@ -132,7 +132,7 @@ func isAction(s Symbol) bool   { return s >= 200 }
 // нужно ли при чтении этого терминала запоминать токен в семантическом стеке.
 func needsSemValue(t lexer.TokenType) bool {
 	switch t {
-	case lexer.TOK_IDENT, lexer.TOK_INT, lexer.TOK_REAL,
+	case lexer.TOK_IDENT, lexer.TOK_INT, lexer.TOK_REAL, lexer.TOK_STRING,
 		lexer.TOK_LT, lexer.TOK_GT, lexer.TOK_LE, lexer.TOK_GE,
 		lexer.TOK_EQ, lexer.TOK_NE:
 		return true
@@ -192,6 +192,15 @@ func (p *parser) execAction(act Symbol, curTok lexer.Token) error {
 		p.emit(op(OP_READ, curTok))
 	case SEM_OP_WRITE:
 		p.emit(op(OP_WRITE, curTok))
+	case SEM_OP_WRITE_STR:
+		// в semStack лежит токен STRING; текст в Lexeme
+		v := p.popSem()
+		p.emit(RPNItem{
+			Kind: RPN_OP, Op: OP_WRITE_STR, Name: v.Tok.Lexeme,
+			Line: v.Tok.Line, Col: v.Tok.Col,
+		})
+	case SEM_OP_WRITELN:
+		p.emit(op(OP_WRITELN, curTok))
 	case SEM_OP_DECL:
 		p.emit(op(OP_DECL, curTok))
 

@@ -81,10 +81,11 @@ func init() {
 		Symbol(lexer.TOK_IDENT), SEM_PUSH_VAR, NT_LVAL_INDEX_TAIL,
 		SEM_OP_READ, Symbol(lexer.TOK_RPAREN),
 	})
-	// Stmt → WRITE ( Expr )
+	// Stmt → WRITE ( WriteArg WriteTail ) { WRITELN }
 	add(NT_STMT, lexer.TOK_WRITE, rule{
 		Symbol(lexer.TOK_WRITE), Symbol(lexer.TOK_LPAREN),
-		NT_EXPR, SEM_OP_WRITE, Symbol(lexer.TOK_RPAREN),
+		NT_WRITE_ARG, NT_WRITE_TAIL, Symbol(lexer.TOK_RPAREN),
+		SEM_OP_WRITELN,
 	})
 	// Stmt → IF Cond THEN StmtList IfTail
 	add(NT_STMT, lexer.TOK_IF, rule{
@@ -136,7 +137,23 @@ func init() {
 		Symbol(lexer.TOK_END), SEM_IF_NO_ELSE,
 	})
 
-	// === Cond → Expr RelOp Expr (выдаст оператор сравнения) ===
+	// === WriteArg ===
+	// WriteArg → STRING { WRITE_STR }   (вывод текста)
+	add(NT_WRITE_ARG, lexer.TOK_STRING, rule{
+		Symbol(lexer.TOK_STRING), SEM_OP_WRITE_STR,
+	})
+	// WriteArg → Expr { WRITE }        (вывод числа)
+	for _, t := range firstExpr {
+		add(NT_WRITE_ARG, t, rule{NT_EXPR, SEM_OP_WRITE})
+	}
+
+	// === WriteTail → , WriteArg WriteTail | ε ===
+	add(NT_WRITE_TAIL, lexer.TOK_COMMA, rule{
+		Symbol(lexer.TOK_COMMA), NT_WRITE_ARG, NT_WRITE_TAIL,
+	})
+	add(NT_WRITE_TAIL, lexer.TOK_RPAREN, rule{}) // ε
+
+	// === IfTail ===
 	for _, t := range firstExpr {
 		add(NT_COND, t, rule{NT_EXPR, NT_REL_OP, NT_EXPR, SEM_OP_REL})
 	}

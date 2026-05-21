@@ -227,17 +227,17 @@ func Run(rpn []parser.RPNItem, in io.Reader, out io.Writer) error {
 				}
 				var ok bool
 				switch it.Op {
-				case parser.OP_LT:
+				case parser.OP_LT: // LT = Less Than: a < b
 					ok = a < b
-				case parser.OP_GT:
+				case parser.OP_GT: // GT = Greater Than: a > b
 					ok = a > b
-				case parser.OP_LE:
+				case parser.OP_LE: // LE = Less or Equal: a <= b
 					ok = a <= b
-				case parser.OP_GE:
+				case parser.OP_GE: // GE = Greater or Equal: a >= b
 					ok = a >= b
-				case parser.OP_EQ:
+				case parser.OP_EQ: // EQ = Equal: a = b
 					ok = a == b
-				case parser.OP_NE:
+				case parser.OP_NE: // NE = Not Equal: a <> b
 					ok = a != b
 				}
 				r := 0.0
@@ -325,7 +325,17 @@ func Run(rpn []parser.RPNItem, in io.Reader, out io.Writer) error {
 				if err != nil {
 					return err
 				}
-				fmt.Fprintln(out, formatNumber(x))
+				fmt.Fprint(out, formatNumber(x))
+				ip++
+
+			// ---- вывод строкового литерала ----
+			case parser.OP_WRITE_STR:
+				fmt.Fprint(out, it.Name)
+				ip++
+
+			// ---- перевод строки в конце write(…) ----
+			case parser.OP_WRITELN:
+				fmt.Fprintln(out)
 				ip++
 
 			// ---- переходы ----

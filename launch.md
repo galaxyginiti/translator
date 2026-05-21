@@ -33,6 +33,15 @@ echo "6" | .\minilang.exe examples/03_factorial.ml
 echo "48 36" | .\minilang.exe examples/04_gcd.ml
 # 12
 
+# вывод текста (строковые литералы в апострофах)
+echo "7" | .\minilang.exe examples/08_text.ml
+# Vvedite chislo:
+# Vy vveli:
+# 7
+# Kvadrat:
+# 49
+# Gotovo!
+
 # ошибки с диагностикой
 .\minilang.exe examples/05_error_syntax.ml
 # Синтаксическая ошибка [строка 5, символ 10]: неожиданный ; (";") при разборе Term

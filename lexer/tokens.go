@@ -11,47 +11,48 @@ const (
 	TOK_NEWLINE                  // 2  — перевод строки (используется внутренне)
 
 	// --- литералы и идентификаторы ---
-	TOK_IDENT // 3  — идентификатор (переменная)
-	TOK_INT   // 4  — целочисленная константа
-	TOK_REAL  // 5  — вещественная константа
+	TOK_IDENT  // 3  — идентификатор (переменная)
+	TOK_INT    // 4  — целочисленная константа
+	TOK_REAL   // 5  — вещественная константа
+	TOK_STRING // 6  — строковый литерал '...' (только в write)
 
 	// --- ключевые слова ---
-	TOK_IF    // 6  — if
-	TOK_THEN  // 7  — then
-	TOK_ELSE  // 8  — else
-	TOK_END   // 9  — end
-	TOK_WHILE // 10 — while
-	TOK_DO    // 11 — do
-	TOK_READ  // 12 — read
-	TOK_WRITE // 13 — write
-	TOK_ARRAY // 14 — array (объявление массива: array a[10])
+	TOK_IF    // 7  — if
+	TOK_THEN  // 8  — then
+	TOK_ELSE  // 9  — else
+	TOK_END   // 10 — end
+	TOK_WHILE // 11 — while
+	TOK_DO    // 12 — do
+	TOK_READ  // 13 — read
+	TOK_WRITE // 14 — write
+	TOK_ARRAY // 15 — array (объявление массива: array a[10])
 
 	// --- операторы и пунктуация ---
-	TOK_ASSIGN // 15 — :=
-	TOK_PLUS   // 16 — +
-	TOK_MINUS  // 17 — -
-	TOK_MUL    // 18 — *
-	TOK_DIV    // 19 — /
-	TOK_LPAREN // 20 — (
-	TOK_RPAREN // 21 — )
-	TOK_LBRACK // 22 — [
-	TOK_RBRACK // 23 — ]
-	TOK_SEMI   // 24 — ;
-	TOK_COMMA  // 25 — ,
+	TOK_ASSIGN // 16 — :=
+	TOK_PLUS   // 17 — +
+	TOK_MINUS  // 18 — -
+	TOK_MUL    // 19 — *
+	TOK_DIV    // 20 — /
+	TOK_LPAREN // 21 — (
+	TOK_RPAREN // 22 — )
+	TOK_LBRACK // 23 — [
+	TOK_RBRACK // 24 — ]
+	TOK_SEMI   // 25 — ;
+	TOK_COMMA  // 26 — ,
 
 	// --- сравнения ---
-	TOK_LT // 26 — <
-	TOK_GT // 27 — >
-	TOK_LE // 28 — <=
-	TOK_GE // 29 — >=
-	TOK_EQ // 30 — =
-	TOK_NE // 31 — <>
+	TOK_LT // 27 — <
+	TOK_GT // 28 — >
+	TOK_LE // 29 — <=
+	TOK_GE // 30 — >=
+	TOK_EQ // 31 — =
+	TOK_NE // 32 — <>
 )
 
 // tokenNames — для диагностики и отладки.
 var tokenNames = map[TokenType]string{
 	TOK_EOF: "EOF", TOK_ERROR: "ERROR", TOK_NEWLINE: "NEWLINE",
-	TOK_IDENT: "IDENT", TOK_INT: "INT", TOK_REAL: "REAL",
+	TOK_IDENT: "IDENT", TOK_INT: "INT", TOK_REAL: "REAL", TOK_STRING: "STRING",
 	TOK_IF: "IF", TOK_THEN: "THEN", TOK_ELSE: "ELSE", TOK_END: "END",
 	TOK_WHILE: "WHILE", TOK_DO: "DO",
 	TOK_READ: "READ", TOK_WRITE: "WRITE", TOK_ARRAY: "ARRAY",

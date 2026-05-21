@@ -51,6 +51,8 @@ const (
 	NT_REL_OP          // <RelOp>
 	NT_IF_TAIL         // после THEN <StmtList>: ELSE ... END  | END
 	NT_ARG_LIST        // список аргументов write/read
+	NT_WRITE_ARG       // аргумент write: выражение или строковый литерал
+	NT_WRITE_TAIL      // хвост списка аргументов write: ( , WriteArg )* 
 
 	// Семантические действия (генерируют элементы ОПС)
 	// Каждое действие — отдельный «псевдо-символ». При снятии со стека
@@ -69,6 +71,8 @@ const (
 	SEM_OP_ASSIGN                        // выдать :=
 	SEM_OP_READ                          // выдать READ
 	SEM_OP_WRITE                         // выдать WRITE
+	SEM_OP_WRITE_STR                     // выдать WRITE_STR (имя — текст строки)
+	SEM_OP_WRITELN                       // выдать WRITELN (перевод строки в конце write(…))
 	SEM_OP_DECL                          // выдать DECL для array
 	// действия ветвлений: используют labels-стек
 	SEM_IF_AFTER_COND     // после Cond: создать m1, выдать L(m1) JZ
@@ -100,6 +104,8 @@ var symName = map[Symbol]string{
 	NT_REL_OP:         "RelOp",
 	NT_IF_TAIL:        "IfTail",
 	NT_ARG_LIST:       "ArgList",
+	NT_WRITE_ARG:      "WriteArg",
+	NT_WRITE_TAIL:     "WriteTail",
 }
 
 func (s Symbol) String() string {
